@@ -320,12 +320,14 @@ impl I2cBuses {
     }
 
     /// What every device holds, as inspect artifacts named by device id.
-    pub(crate) fn artifacts(&self) -> Vec<crate::inspect::Artifact> {
-        let opts = crate::inspect::InspectOpts::default();
+    pub(crate) fn artifacts(
+        &self,
+        opts: &crate::inspect::InspectOpts,
+    ) -> Vec<crate::inspect::Artifact> {
         self.buses
             .iter()
             .flat_map(|bus| &bus.devices)
-            .flat_map(|device| device.model.artifacts(&device.id, &opts))
+            .flat_map(|device| device.model.artifacts(&device.id, opts))
             .collect()
     }
 
@@ -634,6 +636,7 @@ i2c_buses:
         type: ina219
         config: { i2c_address: 0x40 }
         inputs: { current: env.current, shunt_voltage: env.shunt }
+cosim_models: []
 "#;
         let current_after = |drives: &[(&str, f64)]| {
             let mut runtime = FlexRuntime::from_yaml(MONITOR).unwrap();
